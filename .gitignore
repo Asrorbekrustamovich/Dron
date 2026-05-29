@@ -1,0 +1,27 @@
+# Baza va uning papkasi
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Dron tomonidan yuborilgan rasmlar va media
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Maxfiy kalitlar (Muhim!)
+.env
+.env.local
+
+# Python vaqtinchalik fayllari
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual kutubxonalar (Virtual Environment)
+venv/
+env/
+.venv/
+
+# Operatsion tizim keraksiz fayllari
+.DS_Store
+Thumbs.db

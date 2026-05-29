@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mavic 3T Person Detector Dashboard</title>
+    
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- Custom CSS Styles -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Sidebar Dashboard Controls and List -->
+        <aside class="sidebar">
+            <header class="sidebar-header">
+                <div class="logo-box">
+                    <span class="dron-icon">🛸</span>
+                    <div>
+                        <h1>Mavic 3T Monitor</h1>
+                        <p class="status-indicator"><span class="pulse-dot"></span> Tizim online</p>
+                    </div>
+                </div>
+                
+                <div class="user-info mt-3" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 0.85rem; color: #aab2bd;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                        <span><b style="color: #fff;">{{ current_user.username }}</b> ({{ current_user.role.name }})</span>
+                        <a href="/logout" style="color: #ed5565; text-decoration: none; font-weight: bold;">Chiqish</a>
+                    </div>
+                    {% if current_user.role.name == 'admin' %}
+                    <div style="text-align: right;">
+                        <a href="/admin" style="color: #4fc1e9; text-decoration: none; font-weight: 500;">Admin Panelga o'tish &rarr;</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </header>
+
+            <!-- Stats Panel -->
+            <section class="stats-panel">
+                <div class="stat-card">
+                    <span class="stat-label">Jami aniqlanganlar</span>
+                    <span class="stat-value" id="count-value">{{ total_detections }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">So'nggi aniqlangan joy</span>
+                    <span class="stat-value text-small" id="last-seen-value">{{ last_seen }}</span>
+                </div>
+            </section>
+
+            <!-- Detection list header -->
+            <div class="list-actions">
+                <h2>Detections ro'yxati</h2>
+                <button id="btnClear" class="btn-secondary">Tarixni tozalash</button>
+            </div>
+
+            <!-- Scrollable list of cards -->
+            <div class="detection-list-wrapper">
+                <div class="detection-list" id="detections-container">
+                    {% if detections %}
+                        {% for d in detections %}
+                            <div class="detection-card" data-id="{{ d.id }}" data-lat="{{ d.latitude }}" data-lon="{{ d.longitude }}" onclick="focusOnDetection('{{ d.latitude }}', '{{ d.longitude }}', '{{ d.id }}')">
+                                <div class="card-image-box">
+                                    <img src="{{ d.image_url }}" alt="Detected human">
+                                </div>
+                                <div class="card-info">
+                                    <div class="card-header-info">
+                                        <span class="card-time" data-timestamp="{{ d.timestamp }}">Yuklanmoqda...</span>
+                                    </div>
+                                    <div class="card-telemetry">
+                                        <p><span>Lat:</span> {{ d.latitude }}</p>
+                                        <p><span>Lon:</span> {{ d.longitude }}</p>
+                                        <p><span>Alt:</span> {{ d.altitude }} m</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state" id="empty-state">
+                            <p>Hozircha hech qanday ma'lumot kelmadi.</p>
+                            <span class="pulse-radar">📡</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area: Leaflet Map Viewer -->
+        <main class="main-content">
+            <div id="map"></div>
+        </main>
+        
+    </div>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Custom Application JS Logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
