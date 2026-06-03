@@ -133,15 +133,84 @@ def logout():
     logout_user()
     return redirect(url_for('login'))
 
-@app.route('/admin')
+@app.route('/admin', methods=['GET', 'POST'])
 @login_required
 def admin_panel():
     if current_user.role.name != 'admin':
         return "Sizda bu sahifaga kirish huquqi yo'q!", 403
         
+    if request.method == 'POST':
+        # Yangi xodim yaratish formasi bosilganda
+        new_username = request.form.get('new_username')
+        new_password = request.form.get('new_password')
+        
+        if new_username and new_password:
+            existing_user = User.query.filter_by(username=new_username).first()
+            if existing_user:
+                flash(f"Xato: '{new_username}' degan login band!", "danger")
+            else:
+                employee_role = Role.query.filter_by(name='employee').first()
+                new_user = User(
+                    id=str(uuid.uuid4()),
+                    username=new_username,
+                    password=new_password,
+                    role=employee_role
+                )
+                db.session.add(new_user)
+                db.session.commit()
+                flash(f"'{new_username}' nomli yangi xodim muvaffaqiyatli yaratildi!", "success")
+        else:
+            flash("Login yoki parol bo'sh bo'lishi mumkin emas!", "danger")
+            
+        return redirect(url_for('admin_panel'))
+        
     detections = Detection.query.order_by(Detection.timestamp.desc()).all()
     detections_dict = [d.to_dict() for d in detections]
-    return render_template('admin.html', total_detections=len(detections), detections=detections_dict)
+    
+    # Barcha foydalanuvchilarni admin paneliga yuborish
+    all_users = User.query.all()
+    
+    return render_template('admin.html', total_detections=len(detections), detections=detections_dict, users=all_users)
+
+@app.route('/admin/delete_user/<user_id>', methods=['POST'])
+@login_required
+def delete_user(user_id):
+    if current_user.role.name != 'admin':
+        return jsonify({"status": "error", "message": "Ruxsat yo'q"}), 403
+        
+    if current_user.id == user_id:
+        flash("O'zingizni o'chira olmaysiz!", "danger")
+        return redirect(url_for('admin_panel'))
+        
+    user_to_delete = User.query.get(user_id)
+    if user_to_delete:
+        db.session.delete(user_to_delete)
+        db.session.commit()
+        flash(f"Foydalanuvchi '{user_to_delete.username}' o'chirildi!", "success")
+    else:
+        flash("Foydalanuvchi topilmadi!", "danger")
+        
+    return redirect(url_for('admin_panel'))
+
+@app.route('/admin/edit_user/<user_id>', methods=['POST'])
+@login_required
+def edit_user(user_id):
+    if current_user.role.name != 'admin':
+        return jsonify({"status": "error", "message": "Ruxsat yo'q"}), 403
+        
+    user_to_edit = User.query.get(user_id)
+    if user_to_edit:
+        new_password = request.form.get('new_password')
+        if new_password:
+            user_to_edit.password = new_password
+            db.session.commit()
+            flash(f"Foydalanuvchi '{user_to_edit.username}' paroli yangilandi!", "success")
+        else:
+            flash("Parol bo'sh bo'lishi mumkin emas!", "danger")
+    else:
+        flash("Foydalanuvchi topilmadi!", "danger")
+        
+    return redirect(url_for('admin_panel'))
 
 @app.route('/')
 @login_required
