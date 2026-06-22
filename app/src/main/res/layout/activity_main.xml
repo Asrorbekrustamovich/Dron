@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_dark"
+    tools:context=".MainActivity">
+
+    <!-- Grid Layout splitting into Visual Feed (Left 60%) and Telemetry/Control Dashboard (Right 40%) -->
+    <androidx.constraintlayout.helper.widget.Flow
+        android:id="@+id/mainFlow"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:padding="12dp"
+        app:constraint_referenced_ids="videoCard,rightPanel"
+        app:flow_maxElementsWrap="2"
+        app:flow_wrapMode="none"
+        app:flow_horizontalGap="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Left Panel: FPV Camera Video Feed Card -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/videoCard"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@color/surface_dark"
+        app:cardElevation="4dp"
+        app:layout_constraintWidth_percent="0.6">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- FPV Texture View to render DJI stream -->
+            <TextureView
+                android:id="@+id/fpvTextureView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- overlay view for bounding boxes -->
+            <com.dron.project.ui.OverlayView
+                android:id="@+id/overlayView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- Stream Status Badge Overlay -->
+            <TextView
+                android:id="@+id/tvStreamBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="16dp"
+                android:background="@drawable/badge_bg_disconnected"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="STREAM: OFF"
+                android:textColor="@color/text_white"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Right Panel: Telemetry, Settings, and Console -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/rightPanel"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        app:layout_constraintWidth_percent="0.4">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- 1. Telemetry Dashboard Card -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardBackgroundColor="@color/surface_dark"
+                    app:cardElevation="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/title_dashboard"
+                            android:textColor="@color/text_white"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="12dp"/>
+
+                        <!-- Connection Status Grid -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:weightSum="3"
+                            android:layout_marginBottom="12dp">
+
+                            <TextView
+                                android:id="@+id/tvStatusSdk"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="SDK: Off"
+                                android:textColor="@color/rose_alert"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:gravity="center"
+                                android:padding="6dp"
+                                android:background="@drawable/badge_bg_disconnected"
+                                android:layout_marginEnd="4dp"/>
+
+                            <TextView
+                                android:id="@+id/tvStatusDrone"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Drone: Off"
+                                android:textColor="@color/rose_alert"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:gravity="center"
+                                android:padding="6dp"
+                                android:background="@drawable/badge_bg_disconnected"
+                                android:layout_marginEnd="4dp"/>
+
+                            <TextView
+                                android:id="@+id/tvStatusGps"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="GPS: Off"
+                                android:textColor="@color/rose_alert"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:gravity="center"
+                                android:padding="6dp"
+                                android:background="@drawable/badge_bg_disconnected"/>
+                        </LinearLayout>
+
+                        <!-- Telemetry coordinates -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:background="@color/surface_card"
+                            android:padding="12dp"
+                            android:backgroundTint="#20FFFFFF"
+                            android:layout_gravity="center">
+
+                            <TextView
+                                android:id="@+id/tvTelemetryLat"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Latitude: 0.00000000"
+                                android:textColor="@color/text_white"
+                                android:textSize="13sp"
+                                android:fontFamily="monospace"
+                                android:layout_marginBottom="4dp"/>
+
+                            <TextView
+                                android:id="@+id/tvTelemetryLon"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Longitude: 0.00000000"
+                                android:textColor="@color/text_white"
+                                android:textSize="13sp"
+                                android:fontFamily="monospace"
+                                android:layout_marginBottom="4dp"/>
+
+                            <TextView
+                                android:id="@+id/tvTelemetryAlt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Altitude: 0.0 m"
+                                android:textColor="@color/text_white"
+                                android:textSize="13sp"
+                                android:fontFamily="monospace"/>
+                        </LinearLayout>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <!-- 2. Settings Card -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardBackgroundColor="@color/surface_dark"
+                    app:cardElevation="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/title_settings"
+                            android:textColor="@color/text_white"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="12dp"/>
+
+
+
+                        <!-- Toggle detection -->
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/switchActive"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_active"
+                            android:textColor="@color/text_white"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:theme="@style/Widget.AppCompat.CompoundButton.Switch"
+                            android:thumbTint="@color/indigo_primary"
+                            android:trackTint="@color/text_gray"
+                            android:layout_marginBottom="12dp"/>
+
+                        <!-- API URL input -->
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_api_url"
+                            android:textColor="@color/text_gray"
+                            android:textSize="12sp"
+                            android:layout_marginBottom="4dp"/>
+
+                        <EditText
+                            android:id="@+id/etApiUrl"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@android:drawable/editbox_background_normal"
+                            android:backgroundTint="@color/surface_card"
+                            android:hint="http://192.168.1.100:5000/upload"
+                            android:textColorHint="@color/text_gray"
+                            android:inputType="textUri"
+                            android:padding="10dp"
+                            android:textColor="@color/text_white"
+                            android:textSize="13sp"
+                            android:layout_marginBottom="12dp"/>
+
+                        <!-- Threshold configuration -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="4dp">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/label_threshold"
+                                android:textColor="@color/text_gray"
+                                android:textSize="12sp"/>
+                            <TextView
+                                android:id="@+id/tvThresholdVal"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="0.50"
+                                android:textColor="@color/indigo_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:gravity="end"/>
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/sbThreshold"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:max="100"
+                            android:progress="50"
+                            android:layout_marginBottom="12dp"/>
+
+                        <!-- Cooldown configuration -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="4dp">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/label_cooldown"
+                                android:textColor="@color/text_gray"
+                                android:textSize="12sp"/>
+                            <TextView
+                                android:id="@+id/tvCooldownVal"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="5s"
+                                android:textColor="@color/indigo_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:gravity="end"/>
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/sbCooldown"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:max="30"
+                            android:progress="5"/>
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <!-- 3. Console Card -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardBackgroundColor="@color/surface_dark"
+                    app:cardElevation="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/title_console"
+                            android:textColor="@color/text_white"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="8dp"/>
+
+                        <ScrollView
+                            android:id="@+id/consoleScrollView"
+                            android:layout_width="match_parent"
+                            android:layout_height="120dp"
+                            android:background="@color/background_dark"
+                            android:padding="8dp">
+
+                            <TextView
+                                android:id="@+id/tvConsoleLog"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="[System] App started. Waiting for DJI SDK registration..."
+                                android:textColor="@color/emerald_active"
+                                android:textSize="11sp"
+                                android:fontFamily="monospace"
+                                android:lineSpacingExtra="2dp"/>
+                        </ScrollView>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+            </LinearLayout>
+        </ScrollView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

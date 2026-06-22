@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Hello</string>
+    <string name="title_dashboard">Hello Telemetry Dashboard</string>
+    <string name="title_settings">Detector Configuration</string>
+    <string name="title_console">Activity Console Log</string>
+    
+    <string name="label_api_url">Target Server API Endpoint:</string>
+    <string name="label_threshold">Detection Threshold:</string>
+    <string name="label_cooldown">Cooldown Time (Seconds):</string>
+    <string name="label_active">Detection Enabled</string>
+    
+    <string name="status_sdk_disconnected">SDK: Disconnected</string>
+    <string name="status_drone_disconnected">Drone: Disconnected</string>
+    <string name="status_gps_no_signal">GPS: No Signal</string>
+</resources>

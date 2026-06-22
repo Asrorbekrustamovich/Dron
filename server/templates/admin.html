@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyScan AI — Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0a0e1a; color: #e0e6f0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e3a5f; padding-bottom: 15px; margin-bottom: 20px; }
+        h1 { font-size: 24px; color: #00d4ff; }
+        .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #1e293b; }
+        th { color: #94a3b8; font-size: 13px; text-transform: uppercase; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; color: white; text-decoration: none; font-size: 14px; }
+        .btn-primary { background: #00d4ff; color: #000; }
+        .btn-danger { background: #ff4757; }
+        .form-group { margin-bottom: 15px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid #334155; border-radius: 6px; color: white; margin-top: 5px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚙️ Admin Panel — Foydalanuvchilarni boshqarish</h1>
+        <div>
+            <a href="/" class="btn btn-primary" style="margin-right: 10px;">Dashboard'ga qaytish</a>
+            <a href="/logout" class="btn btn-danger">Chiqish</a>
+        </div>
+    </div>
+
+    {% if message %}
+    <div style="background: rgba(0, 255, 136, 0.1); color: #00ff88; padding: 10px; border-radius: 8px; margin-bottom: 20px;">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Yangidan qo'shish</h3>
+        <form method="POST" action="/admin/add_user" style="margin-top: 15px;">
+            <div class="form-group">
+                <label>Login (Username)</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>Parol</label>
+                <input type="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label>Rol</label>
+                <select name="role">
+                    <option value="admin">Admin</option>
+                    <option value="staff">Xodim (Staff)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Qo'shish</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Foydalanuvchilar Ro'yxati</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Amal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>
+                        <span style="background: {% if u.role == 'admin' %}rgba(0, 212, 255, 0.2); color: #00d4ff;{% else %}rgba(255, 255, 255, 0.1); color: #ccc;{% endif %} padding: 4px 8px; border-radius: 4px; font-size: 12px;">
+                            {{ u.role|upper }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if u.username != 'admin' %}
+                        <form method="POST" action="/admin/delete_user/{{ u.id }}" onsubmit="return confirm('Rostdan ham o\'chirasizmi?');">
+                            <button type="submit" class="btn btn-danger" style="padding: 4px 10px; font-size: 12px;">O'chirish</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

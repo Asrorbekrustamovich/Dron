@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <usb-accessory manufacturer="DJI" model="RC" />
+    <usb-accessory manufacturer="DJI" model="RM500" />
+    <usb-accessory manufacturer="DJI" model="RM500-ENT" />
+    <usb-accessory manufacturer="DJI" model="Mavic 3 Enterprise" />
+</resources>

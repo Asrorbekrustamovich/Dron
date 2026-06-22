@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyScan AI — Dron Monitoring Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0a0e1a;
+            color: #e0e6f0;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b2838 100%);
+            border-bottom: 1px solid #1e3a5f;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d4ff, #7b68ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-badge {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .stat-badge .value {
+            font-weight: 700;
+            color: #00d4ff;
+            font-size: 16px;
+        }
+
+        .stat-badge.alert .value {
+            color: #ff4757;
+        }
+
+        /* Status indicator */
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.active { background: #00ff88; }
+        .status-dot.inactive { background: #ff4757; animation: none; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Main Layout */
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 16px;
+            max-height: calc(100vh - 70px);
+        }
+
+        /* Card */
+        .card {
+            background: linear-gradient(145deg, #111827, #0f172a);
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid #1e293b;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Live Stream */
+        .stream-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stream-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .stream-overlay {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .stream-badge {
+            background: rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .stream-badge.live {
+            background: rgba(255,0,0,0.8);
+            border-color: rgba(255,0,0,0.5);
+            color: white;
+        }
+
+        .no-signal {
+            color: #475569;
+            font-size: 16px;
+        }
+
+        /* Telemetry */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 14px;
+        }
+
+        .telem-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .telem-item .label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .telem-item .value {
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            color: #00d4ff;
+        }
+
+        /* Detections List */
+        .detections-list {
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .detection-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255,71,87,0.05);
+            border: 1px solid rgba(255,71,87,0.15);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .detection-item:hover {
+            background: rgba(255,71,87,0.1);
+            border-color: rgba(255,71,87,0.3);
+        }
+
+        .detection-item.new {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detection-thumb {
+            width: 100px;
+            height: 70px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .detection-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .detection-info .det-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #ff4757;
+            margin-bottom: 4px;
+        }
+
+        .detection-info .det-meta {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .detection-info .det-coords {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: #00d4ff;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .modal-content img {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #475569;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>🛰️ SkyScan AI — Dron Monitoring</h1>
+        <div class="header-stats">
+            <div class="stat-badge">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Kutilmoqda...</span>
+            </div>
+            <div class="stat-badge">
+                Kadrlar: <span class="value" id="totalFrames">0</span>
+            </div>
+            <div class="stat-badge alert">
+                Odamlar: <span class="value" id="totalDetections">0</span>
+            </div>
+            <div class="stat-badge" style="background: rgba(0, 212, 255, 0.1); border-color: rgba(0, 212, 255, 0.3);">
+                👤 {{ username }} 
+                {% if role == 'admin' %}
+                | <a href="/admin" style="color: #00ff88; text-decoration: none; font-weight: bold; margin-left: 8px;">Admin Panel</a> 
+                {% endif %}
+                | <a href="/logout" style="color: #ff4757; text-decoration: none; font-weight: bold; margin-left: 8px;">Chiqish</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <!-- Left: Live Stream + Telemetry -->
+        <div>
+            <div class="card" style="margin-bottom: 16px;">
+                <div class="card-header">
+                    📡 Jonli Translyatsiya (Live Stream)
+                    <span id="streamFps" style="color: #00d4ff; font-size: 12px;"></span>
+                </div>
+                <div class="stream-container">
+                    <img id="liveFrame" src="" alt="Live stream" style="display:none;">
+                    <div id="noSignal" class="no-signal">📡 Signal kutilmoqda...</div>
+                    <div class="stream-overlay">
+                        <div class="stream-badge live" id="liveBadge" style="display:none;">● LIVE</div>
+                        <div class="stream-badge" id="personBadge" style="display:none;">👤 0 odam</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">📍 Dron Telemetriyasi</div>
+                <div class="telemetry-grid">
+                    <div class="telem-item">
+                        <div class="label">Kenglik (Lat)</div>
+                        <div class="value" id="lat">0.000000</div>
+                    </div>
+                    <div class="telem-item">
+                        <div class="label">Uzunlik (Lon)</div>
+                        <div class="value" id="lon">0.000000</div>
+                    </div>
+                    <div class="telem-item">
+                        <div class="label">Balandlik (Alt)</div>
+                        <div class="value" id="alt">0.0 m</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Detection History -->
+        <div class="card">
+            <div class="card-header">
+                🔍 Aniqlangan Odamlar
+                <span style="color: #ff4757; font-size: 12px;" id="detCount">0 ta</span>
+            </div>
+            <div class="detections-list" id="detectionsList">
+                <div class="empty-state" id="emptyState">
+                    <div class="icon">🔍</div>
+                    <p>Hali odam aniqlanmagan</p>
+                    <p style="font-size: 12px; margin-top: 8px;">Dron stream boshlangach, aniqlangan odamlar bu yerda ko'rinadi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal-overlay" id="imageModal" onclick="closeModal()">
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="Detection">
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIG ====================
+        const POLL_INTERVAL = 1500;  // Poll server every 1.5s
+        const DETECTIONS_POLL = 3000; // Poll detections every 3s
+
+        let lastDetectionCount = 0;
+        let frameUpdateCount = 0;
+
+        // ==================== LIVE STREAM ====================
+        function updateLiveStream() {
+            fetch('/api/latest')
+                .then(r => r.json())
+                .then(data => {
+                    // Update status
+                    const dot = document.getElementById('statusDot');
+                    const statusText = document.getElementById('statusText');
+                    
+                    if (data.has_frame) {
+                        dot.className = 'status-dot active';
+                        statusText.textContent = 'Stream faol';
+                        
+                        // Update live frame
+                        const img = document.getElementById('liveFrame');
+                        img.src = '/api/latest_frame?' + Date.now();
+                        img.style.display = 'block';
+                        document.getElementById('noSignal').style.display = 'none';
+                        document.getElementById('liveBadge').style.display = 'block';
+                        
+                        // Person badge
+                        const personBadge = document.getElementById('personBadge');
+                        if (data.persons_found > 0) {
+                            personBadge.textContent = `👤 ${data.persons_found} odam`;
+                            personBadge.style.display = 'block';
+                            personBadge.style.background = 'rgba(255,0,0,0.8)';
+                        } else {
+                            personBadge.textContent = '✅ Odam yo\'q';
+                            personBadge.style.display = 'block';
+                            personBadge.style.background = 'rgba(0,0,0,0.7)';
+                        }
+
+                        // Telemetry
+                        document.getElementById('lat').textContent = data.latitude.toFixed(6);
+                        document.getElementById('lon').textContent = data.longitude.toFixed(6);
+                        document.getElementById('alt').textContent = data.altitude.toFixed(1) + ' m';
+
+                        frameUpdateCount++;
+                        document.getElementById('streamFps').textContent = `Kadr #${frameUpdateCount}`;
+                    } else {
+                        dot.className = 'status-dot inactive';
+                        statusText.textContent = 'Signal yo\'q';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('statusDot').className = 'status-dot inactive';
+                    document.getElementById('statusText').textContent = 'Server bilan aloqa yo\'q';
+                });
+        }
+
+        // ==================== DETECTIONS ====================
+        function updateDetections() {
+            fetch('/api/detections')
+                .then(r => r.json())
+                .then(detections => {
+                    const list = document.getElementById('detectionsList');
+                    const emptyState = document.getElementById('emptyState');
+                    
+                    if (detections.length === 0) {
+                        emptyState.style.display = 'block';
+                        return;
+                    }
+                    emptyState.style.display = 'none';
+                    
+                    // Build HTML
+                    let html = '';
+                    detections.forEach((det, i) => {
+                        const isNew = i === 0 && det.id > lastDetectionCount;
+                        html += `
+                            <div class="detection-item ${isNew ? 'new' : ''}" 
+                                 onclick="showImage('/static/detections/${det.filename}')">
+                                <img class="detection-thumb" 
+                                     src="/static/detections/${det.filename}" 
+                                     alt="Detection #${det.id}">
+                                <div class="detection-info">
+                                    <div class="det-title">👤 ${det.person_count} odam aniqlandi</div>
+                                    <div class="det-meta">🕐 ${det.timestamp}</div>
+                                    <div class="det-coords">📍 ${det.latitude.toFixed(6)}, ${det.longitude.toFixed(6)} | Alt: ${det.altitude.toFixed(1)}m</div>
+                                </div>
+                            </div>`;
+                    });
+                    list.innerHTML = html;
+                    
+                    if (detections.length > 0) {
+                        lastDetectionCount = detections[0].id;
+                    }
+                    
+                    document.getElementById('detCount').textContent = `${detections.length} ta`;
+                })
+                .catch(e => console.error('Detections fetch error:', e));
+        }
+
+        // ==================== STATS ====================
+        function updateStats() {
+            fetch('/api/stats')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('totalFrames').textContent = data.total_frames;
+                    document.getElementById('totalDetections').textContent = data.total_detections;
+                })
+                .catch(() => {});
+        }
+
+        // ==================== MODAL ====================
+        function showImage(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ==================== POLLING ====================
+        setInterval(updateLiveStream, POLL_INTERVAL);
+        setInterval(updateDetections, DETECTIONS_POLL);
+        setInterval(updateStats, 5000);
+        
+        // Initial load
+        updateLiveStream();
+        updateDetections();
+        updateStats();
+    </script>
+</body>
+</html>

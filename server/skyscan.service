@@ -1,0 +1,22 @@
+[Unit]
+Description=SkyScan AI Server — Dron Monitoring
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/skyscan
+Environment="PATH=/var/www/skyscan/venv/bin"
+ExecStart=/var/www/skyscan/venv/bin/gunicorn wsgi:app --bind 127.0.0.1:5000 --workers 2 --timeout 120
+
+# Auto-restart on failure
+Restart=always
+RestartSec=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
