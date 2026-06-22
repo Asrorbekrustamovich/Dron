@@ -4,9 +4,9 @@ server/__pycache__/
 *.pyc
 .env
 
-# Database
+# Database va Media
 server/skyscan.db
-server/static/detections/*.jpg
+server/static/detections/
 
 # Android / Gradle
 .gradle/
